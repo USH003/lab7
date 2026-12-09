@@ -3,7 +3,7 @@ set -eu
 
 if ! wp core is-installed; then
     : "${WP_ADMIN_PASSWORD:?Set WP_ADMIN_PASSWORD in .env before installing.}"
-    wp core install --url="$WP_LAB_URL" --title='Старт в вебе' \
+    wp core install --url="$WP_LAB_URL" --title='Golf 8 | Справочник' \
         --admin_user=labadmin --admin_email="$WP_ADMIN_EMAIL" \
         --admin_password="$WP_ADMIN_PASSWORD" --skip-email
 fi

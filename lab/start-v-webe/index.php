@@ -10,7 +10,7 @@
 <a class="skip-link" href="#content">Перейти к содержанию</a>
 <header class="site-header">
     <div class="wrap header-inner">
-        <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><span aria-hidden="true">&lt;/&gt;</span> <?php bloginfo('name'); ?></a>
+        <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><span aria-hidden="true">VIII</span> <?php bloginfo('name'); ?></a>
         <nav aria-label="Главное меню">
             <?php wp_nav_menu(['theme_location' => 'primary', 'container' => false, 'fallback_cb' => false]); ?>
         </nav>
@@ -27,7 +27,7 @@
                 <article <?php post_class(); ?>>
                     <?php if (is_singular()): ?>
                         <header>
-                            <p class="eyebrow"><?php echo is_page() ? 'Учебный проект / WordPress' : esc_html(get_the_date()); ?></p>
+                            <p class="eyebrow"><?php echo is_page() ? 'Volkswagen / Golf VIII' : esc_html(get_the_date()); ?></p>
                             <h1><?php the_title(); ?></h1>
                         </header>
                         <?php the_content(); ?>
