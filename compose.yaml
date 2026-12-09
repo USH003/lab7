@@ -1,0 +1,46 @@
+name: wordpress-lab7
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wptest
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: lab-db-local
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  wordpress:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wptest
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: lab-db-local
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.test}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-}
+      WP_LAB_URL: http://localhost:${WP_PORT:-8077}
+      WP_LAB_SMTP_HOST: mail
+    ports:
+      - "127.0.0.1:${WP_PORT:-8077}:80"
+    volumes:
+      - wordpress:/var/www/html
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/wp-login.php"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-8078}:8025"
+volumes:
+  db:
+  wordpress:

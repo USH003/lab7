@@ -1,0 +1,60 @@
+/*
+Theme Name: Старт в вебе
+Description: Тема учебного сайта и студенческого журнала.
+Version: 1.0.0
+Text Domain: start-v-webe
+*/
+
+:root {
+    color: #172424;
+    background: #f3f5ef;
+    font: 16px/1.65 system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #006451; text-underline-offset: .2em; }
+a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #bb5c00; outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+.site-header { position: relative; z-index: 1; background: #112b28; color: #fff; }
+.header-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; min-height: 76px; padding-block: .75rem; }
+.brand { color: #fff; text-decoration: none; font-size: 1.35rem; font-weight: 750; }
+.brand span { color: #e9b568; margin-right: .25rem; font-family: monospace; }
+.menu, .sub-menu { list-style: none; margin: 0; padding: 0; }
+.menu { display: flex; flex-wrap: wrap; gap: .25rem; }
+.menu li { position: relative; }
+.menu a { display: block; padding: .5rem .7rem; color: #fff; text-decoration: none; border-radius: .4rem; }
+.menu a:hover, .menu .current-menu-item > a { background: #2b4c45; }
+.menu-item-has-children > a::after { content: " ▾"; }
+.sub-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 10rem; background: #112b28; padding: .3rem; border-radius: .4rem; }
+.menu li:hover > .sub-menu, .menu li:focus-within > .sub-menu { display: block; }
+.skip-link:not(:focus) { position: absolute; clip-path: inset(50%); }
+.skip-link:focus { display: block; padding: .5rem 1rem; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 310px); align-items: start; gap: 1.5rem; padding-block: clamp(1.5rem, 5vw, 4rem); }
+article, .widget { background: #fff; border: 1px solid #dde4db; border-radius: 1rem; padding: clamp(1rem, 4vw, 2.4rem); margin-bottom: 1rem; }
+.widget { padding: 1.3rem; }
+h1, h2, h3 { line-height: 1.16; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.05em; margin: 0 0 1.1rem; }
+h2 { font-size: 1.5rem; margin-top: 1.6em; }
+h3 { font-size: 1.15rem; }
+.widget h2, article:not(.page) > h2 { margin-top: 0; }
+.eyebrow, figcaption { color: #48635e; font-size: .85rem; }
+.eyebrow { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+figure { margin: 1rem 0; }
+img, video, iframe, .wp-video { display: block; max-width: 100%; border-radius: .65rem; }
+img, video { height: auto; }
+iframe { border: 0; width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 700; margin-bottom: .35rem; }
+th, td { padding: .55rem; border: 1px solid #cad7cc; text-align: left; }
+th { background: #e9f1e7; }
+input:not([type="checkbox"]), select { width: 100%; max-width: 100%; border: 1px solid #9cadab; border-radius: .4rem; padding: .55rem; font: inherit; }
+input[type="submit"] { background: #006451; color: #fff; cursor: pointer; border: none; font-weight: 700; }
+.wpcf7-list-item { margin-left: 0; }
+.site-footer { color: #fff; background: #112b28; padding: 1.5rem 0; }
+.site-footer span { color: #c0d4c9; }
+
+@media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+}
