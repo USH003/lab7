@@ -19,15 +19,27 @@
 
 <div class="wrap layout">
     <main id="content">
-        <?php if (is_archive()): ?>
-            <header><p class="eyebrow">Журнал / Рубрика</p><h1><?php single_term_title(); ?></h1></header>
+        <?php if (is_category()): ?>
+            <header class="archive-header">
+                <p class="eyebrow"><a href="<?php echo esc_url(home_url('/#articles')); ?>">Статьи о Golf 8</a> / Рубрика</p>
+                <h1><?php single_cat_title(); ?></h1>
+                <?php echo wp_kses_post(get_the_archive_description()); ?>
+            </header>
+        <?php elseif (is_archive()): ?>
+            <header class="archive-header"><?php the_archive_title('<h1>', '</h1>'); ?></header>
         <?php endif; ?>
         <?php if (have_posts()): ?>
             <?php while (have_posts()): the_post(); ?>
                 <article <?php post_class(); ?>>
                     <?php if (is_singular()): ?>
                         <header>
-                            <p class="eyebrow"><?php echo is_page() ? 'Volkswagen / Golf VIII' : esc_html(get_the_date()); ?></p>
+                            <?php if (is_single()): ?>
+                                <p class="eyebrow"><?php the_category(' · '); ?></p>
+                            <?php elseif (!is_front_page()): ?>
+                                <p class="eyebrow"><a href="<?php echo esc_url(home_url('/')); ?>">Golf 8</a> / <?php echo is_page('krasnodar') ? 'Краснодар' : 'Обзор'; ?></p>
+                            <?php else: ?>
+                                <p class="eyebrow">Справочник по восьмому поколению</p>
+                            <?php endif; ?>
                             <h1><?php the_title(); ?></h1>
                         </header>
                         <?php the_content(); ?>

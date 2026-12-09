@@ -10,6 +10,27 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('start-v-webe', get_stylesheet_uri(), [], wp_get_theme()->get('Version'));
 });
 
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() && $query->is_main_query() && $query->is_category(['technology', 'ownership'])) {
+        $query->set('orderby', ['menu_order' => 'ASC', 'title' => 'ASC']);
+    }
+});
+
+add_action('template_redirect', function () {
+    if (!is_404()) {
+        return;
+    }
+    global $wp;
+    $previous_paths = ['model' => 'golf-8/model', 'model/krasnodar' => 'krasnodar'];
+    $old_path = trim($wp->request, '/');
+    if (isset($previous_paths[$old_path])) {
+        $page = get_page_by_path($previous_paths[$old_path]);
+        if ($page && $page->post_status === 'publish' && wp_safe_redirect(get_permalink($page), 301)) {
+            exit;
+        }
+    }
+}, 9);
+
 add_action('widgets_init', function () {
     register_sidebar([
         'name'          => 'Боковая колонка',

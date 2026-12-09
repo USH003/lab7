@@ -1,6 +1,6 @@
 <?php
 
-$seed_version = 2;
+$seed_version = 3;
 if ((int) get_option('start_v_webe_seeded') >= $seed_version) {
     WP_CLI::success('Сайт Golf 8 уже заполнен.');
     return;
@@ -74,18 +74,13 @@ update_option('time_format', 'H:i');
 
 $categories = [];
 foreach ([
-    'technology' => ['Устройство и версии', 'practice'],
-    'ownership' => ['Выбор и эксплуатация', 'projects'],
-] as $slug => [$name, $legacy_slug]) {
-    $existing = get_category_by_slug($slug);
-    if ($existing) {
-        $categories[$slug] = (int) $existing->term_id;
-        continue;
-    }
-    $legacy = get_category_by_slug($legacy_slug);
-    $result = $legacy
-        ? wp_update_term($legacy->term_id, 'category', ['name' => $name, 'slug' => $slug])
-        : wp_insert_term($name, 'category', ['slug' => $slug]);
+    'technology' => ['Устройство и версии', 'practice', 'Двигатели, цифровой салон и различия между GTI, GTE и R.'],
+    'ownership' => ['Выбор и эксплуатация', 'projects', 'Сравнение кузовов, тест-драйв и проверка машины перед покупкой.'],
+] as $slug => [$name, $legacy_slug, $description]) {
+    $existing = get_category_by_slug($slug) ?: get_category_by_slug($legacy_slug);
+    $fields = ['name' => $name, 'slug' => $slug, 'description' => $description];
+    $result = $existing ? wp_update_term($existing->term_id, 'category', $fields)
+        : wp_insert_term($name, 'category', $fields);
     $categories[$slug] = (int) lab_checked($result)['term_id'];
 }
 
@@ -135,31 +130,32 @@ foreach ($content as $slug => $entry) {
         $table .= '<tr><td>' . esc_html($label) . '</td><td>' . esc_html($description) . '</td></tr>';
     }
     $table .= '</tbody></table></figure>';
-    $blocks = [
-        lab_paragraph(esc_html($entry['intro'])),
-        lab_block('image', $figure, ['id' => $image, 'sizeSlug' => 'large', 'linkDestination' => 'none']),
-    ];
-    if ($slug === 'home') {
-        $links = '<div class="topic-links">';
-        foreach ($categories as $term_id) {
-            $links .= '<a href="' . esc_url(get_category_link($term_id)) . '">' . esc_html(get_cat_name($term_id)) . '</a>';
-        }
-        $blocks[] = lab_block('html', $links . '</div>');
-    }
-    $blocks[] = lab_block('heading', '<h2 class="wp-block-heading">' . esc_html($entry['heading']) . '</h2>');
-    $blocks[] = lab_paragraph(esc_html($entry['text']));
-    $blocks[] = lab_block('table', $table);
-
-    if ($slug === 'home') {
-        $blocks[] = lab_block('shortcode', '[su_note note_color="#edf4ff"]Публикации охватывают разные рынки и годы выпуска: проверяйте характеристики конкретного автомобиля.[/su_note]');
-    } elseif ($slug === 'model') {
-        $blocks[] = lab_block('shortcode', '[su_button url="#video" background="#124cb9"]Смотреть видеообзор[/su_button]');
-    } elseif ($slug === 'krasnodar') {
+    $blocks = [lab_paragraph(esc_html($entry['intro']))];
+    if ($slug === 'krasnodar') {
         $map_url = 'https://yandex.ru/map-widget/v1/?ll=38.9753%2C45.0355&z=13';
         $blocks[] = lab_block('heading', '<h2 class="wp-block-heading">Интерактивная карта Краснодара</h2>');
         $blocks[] = lab_block('html', '<iframe class="city-map" title="Яндекс Карты — Краснодар" loading="lazy" src="'
             . esc_url($map_url) . '" height="380" allowfullscreen></iframe>');
         $blocks[] = lab_paragraph('<a href="https://yandex.ru/maps/35/krasnodar/?ll=38.9753%2C45.0355&amp;z=13">Открыть Краснодар в Яндекс Картах</a>');
+    }
+    $blocks[] = lab_block('image', $figure, ['id' => $image, 'sizeSlug' => 'large', 'linkDestination' => 'none']);
+    if ($slug === 'golf-8') {
+        $blocks[] = lab_block('heading', '<h2 class="wp-block-heading" id="articles">Статьи о Golf 8</h2>', ['anchor' => 'articles']);
+        $links = '<ul class="topic-links">';
+        foreach ($categories as $term_id) {
+            $links .= '<li><a href="' . esc_url(get_category_link($term_id)) . '"><strong>'
+                . esc_html(get_cat_name($term_id)) . '</strong><span>'
+                . esc_html(get_term_field('description', $term_id, 'category', 'raw')) . '</span></a></li>';
+        }
+        $blocks[] = lab_block('html', $links . '</ul>');
+    }
+    $blocks[] = lab_block('heading', '<h2 class="wp-block-heading">' . esc_html($entry['heading']) . '</h2>');
+    $blocks[] = lab_paragraph(esc_html($entry['text']));
+    $blocks[] = lab_block('table', $table);
+    if ($slug === 'golf-8') {
+        $blocks[] = lab_block('shortcode', '[su_note note_color="#edf4ff"]Публикации охватывают разные рынки и годы выпуска: проверяйте характеристики конкретного автомобиля.[/su_note]');
+    } elseif ($slug === 'model') {
+        $blocks[] = lab_block('shortcode', '[su_button url="#video" background="#124cb9"]Смотреть видеообзор[/su_button]');
     }
     [$video_id, $video_title] = $videos[$entry['video']];
     $blocks[] = lab_block('heading', '<h2 class="wp-block-heading" id="video">Видеообзор</h2>', ['anchor' => 'video']);
@@ -171,13 +167,13 @@ foreach ($content as $slug => $entry) {
     $blocks[] = lab_paragraph('<a href="https://www.youtube.com/watch?v=' . esc_attr($video_id) . '">Смотреть на YouTube</a>');
 
     $type = isset($entry['category']) ? 'post' : 'page';
-    $parent = $slug === 'krasnodar' ? $pages['model'] : 0;
-    $path = $parent ? 'model/' . $slug : $slug;
-    $existing = get_page_by_path($path, OBJECT, $type);
-    if (!$existing && isset($entry['legacy'])) {
-        $existing = get_page_by_path($entry['legacy'], OBJECT, $type);
-        if (!$existing && $parent) {
-            $existing = get_page_by_path('model/' . basename($entry['legacy']), OBJECT, $type);
+    $parent_slug = $entry['parent'] ?? '';
+    $parent = $parent_slug ? $pages[$parent_slug] : 0;
+    $paths = array_merge([$parent_slug ? $parent_slug . '/' . $slug : $slug], (array) ($entry['legacy'] ?? []));
+    foreach ($paths as $path) {
+        $existing = get_page_by_path($path, OBJECT, $type);
+        if ($existing) {
+            break;
         }
     }
     $post = [
@@ -186,6 +182,7 @@ foreach ($content as $slug => $entry) {
         'post_title' => $title,
         'post_type' => $type,
         'post_parent' => $parent,
+        'menu_order' => $entry['order'] ?? 0,
         'post_content' => implode("\n\n", $blocks),
         'post_excerpt' => $entry['intro'],
         'post_status' => 'publish',
@@ -201,20 +198,34 @@ foreach ($content as $slug => $entry) {
 }
 
 update_option('show_on_front', 'page');
-update_option('page_on_front', $pages['home']);
+update_option('page_on_front', $pages['golf-8']);
 
 $menu = wp_get_nav_menu_object('Главное меню');
 $menu_id = $menu ? (int) $menu->term_id : lab_checked(wp_create_nav_menu('Главное меню'));
-$existing_items = array_column(wp_get_nav_menu_items($menu_id) ?: [], 'ID', 'object_id');
+$existing_items = [];
+foreach (wp_get_nav_menu_items($menu_id) ?: [] as $item) {
+    $key = $item->type === 'custom' ? 'custom:' . $item->title : $item->object . ':' . $item->object_id;
+    $existing_items[$key] = $item->ID;
+}
+$menu_entries = [
+    'golf-8' => ['menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-object-id' => $pages['golf-8'], 'menu-item-title' => 'Golf 8'],
+    'model' => ['menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-object-id' => $pages['model'], 'menu-item-title' => 'О модели'],
+    'articles' => ['menu-item-type' => 'custom', 'menu-item-url' => home_url('/#articles'), 'menu-item-title' => 'Статьи'],
+];
+foreach ($categories as $slug => $id) {
+    $menu_entries[$slug] = ['menu-item-object' => 'category', 'menu-item-type' => 'taxonomy', 'menu-item-object-id' => $id];
+}
+$menu_entries['krasnodar'] = ['menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-object-id' => $pages['krasnodar'], 'menu-item-title' => 'Карта Краснодара'];
+$menu_parents = ['model' => 'golf-8', 'technology' => 'articles', 'ownership' => 'articles'];
 $menu_items = [];
-foreach ($pages as $slug => $id) {
-    $menu_items[$slug] = lab_checked(wp_update_nav_menu_item($menu_id, $existing_items[$id] ?? 0, [
-        'menu-item-object-id' => $id,
-        'menu-item-object' => 'page',
-        'menu-item-title' => $slug === 'home' ? 'Главная' : get_the_title($id),
-        'menu-item-type' => 'post_type',
+$position = 0;
+foreach ($menu_entries as $slug => $item) {
+    $key = $item['menu-item-type'] === 'custom' ? 'custom:' . $item['menu-item-title']
+        : $item['menu-item-object'] . ':' . $item['menu-item-object-id'];
+    $menu_items[$slug] = lab_checked(wp_update_nav_menu_item($menu_id, $existing_items[$key] ?? 0, $item + [
         'menu-item-status' => 'publish',
-        'menu-item-parent-id' => $slug === 'krasnodar' ? $menu_items['model'] : 0,
+        'menu-item-position' => ++$position,
+        'menu-item-parent-id' => $menu_items[$menu_parents[$slug] ?? ''] ?? 0,
     ]));
 }
 set_theme_mod('nav_menu_locations', ['primary' => $menu_id]);
@@ -270,10 +281,26 @@ $widgets[$widget_id] = [
 ];
 update_option('widget_block', $widgets);
 $sidebars = wp_get_sidebars_widgets();
-$sidebars['student-sidebar'] = array_values(array_unique(array_merge(
-    $sidebars['student-sidebar'] ?? [],
-    ['block-' . $widget_id]
-)));
+$stock_blocks = ['core/search', 'core/latest-posts', 'core/latest-comments', 'core/archives', 'core/categories'];
+$sidebar_widgets = ['block-' . $widget_id];
+foreach ($sidebars['student-sidebar'] ?? [] as $id) {
+    if (in_array($id, $sidebar_widgets, true)) {
+        continue;
+    }
+    $block = str_starts_with($id, 'block-') ? ($widgets[(int) substr($id, strlen('block-'))]['content'] ?? '') : '';
+    $children = parse_blocks($block);
+    $block_name = count($children) === 1 ? $children[0]['blockName'] : null;
+    if ($block_name === 'core/group') {
+        $nested = array_column($children[0]['innerBlocks'], 'blockName');
+        $block_name = count($nested) === 2 && $nested[0] === 'core/heading' ? $nested[1] : null;
+    }
+    if (in_array($block_name, $stock_blocks, true)) {
+        $sidebars['wp_inactive_widgets'][] = $id;
+    } else {
+        $sidebar_widgets[] = $id;
+    }
+}
+$sidebars['student-sidebar'] = $sidebar_widgets;
 wp_set_sidebars_widgets($sidebars);
 
 update_option('start_v_webe_seeded', $seed_version);

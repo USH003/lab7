@@ -1,7 +1,7 @@
 /*
 Theme Name: Golf 8 — справочник
 Description: Тема учебного автомобильного сайта о Volkswagen Golf VIII.
-Version: 2.0.0
+Version: 3.0.0
 Text Domain: start-v-webe
 */
 
@@ -27,6 +27,7 @@ a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid 
 .menu a:hover, .menu .current-menu-item > a { background: #233858; }
 .menu-item-has-children > a::after { content: " ▾"; }
 .sub-menu { display: none; position: absolute; top: 100%; right: 0; min-width: 11rem; background: #0c1930; padding: .3rem; border-radius: .4rem; }
+.menu > li:first-child .sub-menu { right: auto; left: 0; }
 .menu li:hover > .sub-menu, .menu li:focus-within > .sub-menu { display: block; }
 .skip-link:not(:focus) { position: absolute; clip-path: inset(50%); }
 .skip-link:focus { display: block; padding: .5rem 1rem; }
@@ -38,6 +39,7 @@ h1, h2, h3 { line-height: 1.16; }
 h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.05em; margin: 0 0 1.1rem; }
 h2 { font-size: 1.5rem; margin-top: 1.6em; }
 h3 { font-size: 1.15rem; }
+.archive-header { margin-bottom: 1.5rem; }
 .widget h2, article:not(.page) > h2 { margin-top: 0; }
 .eyebrow, figcaption { color: #4a607d; font-size: .85rem; }
 .eyebrow { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
@@ -48,8 +50,10 @@ img { height: auto; }
 iframe { border: 0; width: 100%; }
 .youtube-player { height: auto; aspect-ratio: 16 / 9; background: #0c1930; }
 .city-map { background: #eef2f8; }
-.topic-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1.4rem; }
-.topic-links a { background: #edf4ff; border: 1px solid #c9dafa; border-radius: .4rem; padding: .45rem .7rem; font-weight: 650; }
+.topic-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .7rem; margin-block: 1rem 2rem; padding: 0; list-style: none; }
+.topic-links a { display: block; height: 100%; background: #edf4ff; border: 1px solid #c9dafa; border-radius: .6rem; padding: .75rem 1rem; text-decoration: none; }
+.topic-links a:hover strong { text-decoration: underline; }
+.topic-links span { display: block; color: #4a607d; margin-top: .25rem; font-size: .9rem; }
 table { border-collapse: collapse; width: 100%; }
 caption { text-align: left; font-weight: 700; margin-bottom: .35rem; }
 th, td { padding: .55rem; border: 1px solid #cdd9e9; text-align: left; }
